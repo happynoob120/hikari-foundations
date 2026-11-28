@@ -1,0 +1,19 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    match /application-uploads/{applicationId}/{fileName} {
+      allow read: if isAdmin();
+      allow create: if request.auth == null
+        && applicationId.matches('^[A-Za-z0-9_-]{15,40}$')
+        && fileName.matches('^(cv|supporting_documents)\\.pdf$')
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+      allow update, delete: if false;
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

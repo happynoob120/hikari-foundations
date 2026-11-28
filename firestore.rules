@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    // Public submissions are written only by the validated Cloud Functions.
+    // The browser cannot read applicant records or reach the internal rate-limit collection.
+    match /volunteer_applications/{id} {
+      allow read, write: if isAdmin();
+      match /admin_notes/{noteId} { allow read, write: if isAdmin(); }
+      match /status_history/{eventId} { allow read, write: if isAdmin(); }
+    }
+    match /country_representative_applications/{id} {
+      allow read, write: if isAdmin();
+      match /admin_notes/{noteId} { allow read, write: if isAdmin(); }
+      match /status_history/{eventId} { allow read, write: if isAdmin(); }
+    }
+    match /contact_messages/{id} {
+      allow read, write: if isAdmin();
+      match /admin_notes/{noteId} { allow read, write: if isAdmin(); }
+      match /status_history/{eventId} { allow read, write: if isAdmin(); }
+    }
+    match /_rate_limits/{id} { allow read, write: if false; }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

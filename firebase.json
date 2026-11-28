@@ -1,0 +1,15 @@
+{
+  "functions": [{ "source": "functions", "codebase": "default" }],
+  "firestore": { "rules": "firestore.rules" },
+  "storage": { "rules": "storage.rules" },
+  "hosting": {
+    "public": "public-preview",
+    "ignore": ["firebase.json", ".firebaserc", ".git/**", ".agents/**", ".codex/**", "node_modules/**", "functions/**", "source-assets/**", "README.md", "package*.json"],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "headers": [
+      { "source": "**/*.@(js|css)", "headers": [{ "key": "Cache-Control", "value": "public,max-age=3600" }] },
+      { "source": "**/*.@(png|jpg|jpeg|webp|avif|svg)", "headers": [{ "key": "Cache-Control", "value": "public,max-age=86400" }] },
+      { "source": "**", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }, { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }] }
+    ]
+  }
+}
